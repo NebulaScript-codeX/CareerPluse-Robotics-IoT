@@ -1,0 +1,318 @@
+/* ==========================================================================
+   CareerPluse Student Dashboard & Left Sidebar Styles
+   ========================================================================== */
+
+.cp-dash-shell {
+  display: flex;
+  min-height: 100vh;
+  background-color: #f7f8fa;
+  color: #0a0a0c;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* ---------- Sidebar ---------- */
+.cp-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 60;
+  width: 268px;
+  background: linear-gradient(180deg, #0b0e14 0%, #111622 100%);
+  color: #e2e8f0;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cp-sidebar.is-collapsed {
+  width: 76px;
+}
+
+.cp-sidebar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 16px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  min-height: 68px;
+}
+
+.cp-sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow: hidden;
+}
+
+.cp-sidebar-logo {
+  height: 34px;
+  width: auto;
+  border-radius: 8px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.cp-sidebar-wordmark {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.cp-collapse-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: #cbd5e1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.cp-collapse-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.cp-sidebar-nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.cp-nav-group-label {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: rgba(255, 255, 255, 0.42);
+  padding: 0 10px;
+  margin-bottom: 6px;
+}
+
+.cp-sidebar.is-collapsed .cp-nav-group-label {
+  text-align: center;
+  padding: 0;
+  font-size: 0.58rem;
+}
+
+.cp-nav-group-items {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.cp-side-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: rgba(226, 232, 240, 0.78);
+  font-size: 0.86rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.cp-side-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+}
+
+.cp-side-item.is-active {
+  background: rgba(229, 198, 90, 0.14);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.cp-side-item.is-active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 20%;
+  height: 60%;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background-color: #e5c65a;
+}
+
+.cp-side-item.is-danger:hover {
+  background: rgba(239, 68, 68, 0.14);
+  color: #fca5a5;
+}
+
+.cp-side-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  color: inherit;
+}
+
+.cp-side-item.is-active .cp-side-icon {
+  color: #e5c65a;
+}
+
+.cp-side-label {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cp-side-count {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.cp-side-item.is-active .cp-side-count {
+  background: rgba(229, 198, 90, 0.25);
+  color: #e5c65a;
+}
+
+.cp-sidebar.is-collapsed .cp-side-item {
+  justify-content: center;
+  padding: 10px;
+}
+
+/* ---------- Student Profile Footer ---------- */
+.cp-sidebar-profile {
+  padding: 12px 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cp-profile-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #e5c65a 0%, #b8962e 100%);
+  color: #0b0e14;
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cp-profile-meta {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.cp-profile-name {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cp-profile-sub {
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.55);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cp-skeleton {
+  height: 12px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.12);
+  width: 110px;
+}
+
+/* ---------- Main Content Offset ---------- */
+.cp-dash-main {
+  flex: 1;
+  margin-left: 268px;
+  min-width: 0;
+  transition: margin-left 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cp-dash-shell.is-collapsed .cp-dash-main {
+  margin-left: 76px;
+}
+
+.cp-mobile-bar {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  background: #ffffff;
+  border-bottom: 1px solid #e4e6eb;
+}
+
+.cp-drawer-backdrop {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  .cp-sidebar {
+    transform: translateX(-100%);
+  }
+
+  .cp-sidebar.is-mobile-open {
+    transform: translateX(0);
+  }
+
+  .cp-dash-main,
+  .cp-dash-shell.is-collapsed .cp-dash-main {
+    margin-left: 0;
+  }
+
+  .cp-mobile-bar {
+    display: flex;
+  }
+
+  .cp-drawer-backdrop.is-open {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    background: rgba(10, 10, 12, 0.5);
+  }
+}
+
+.cp-sidebar.is-collapsed .cp-sidebar-top {
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 10px;
+}
+
+.cp-sidebar.is-collapsed .cp-sidebar-logo {
+  height: 32px;
+}

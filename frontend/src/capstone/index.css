@@ -1,0 +1,179 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-canvas: #FAF9F6;
+  --color-surface: #FFFFFF;
+  --color-surface-subtle: #F4F3EF;
+  --color-muted: #ECEBE5;
+  --color-border-subtle: #E5E3DC;
+  --color-border-strong: #D0CEC5;
+  --color-ink: #141413;
+  --color-ink-secondary: #52524C;
+  --color-ink-muted: #76766E;
+  --color-accent: #F2B705;
+  --color-accent-hover: #E0A800;
+  --color-accent-ink: #9A7200;
+  --color-accent-soft: #FFF8E1;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  font-family: var(--font-sans);
+  background-color: #FAF9F6;
+  color: #141413;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid #F2B705;
+  outline-offset: 2px;
+}
+
+/* Soft precision light scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #D4D2C9;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #ABA99E;
+}
+
+/* Light architectural drafting grid */
+.studio-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(20, 20, 19, 0.032) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(20, 20, 19, 0.032) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.studio-dot-bg {
+  background-image: radial-gradient(rgba(20, 20, 19, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Soft elevated surfaces (light futuristic feel without harsh boxes) */
+.studio-surface {
+  background: #FFFFFF;
+  border: 1px solid #E5E3DC;
+  box-shadow:
+    0 1px 2px rgba(20, 20, 19, 0.03),
+    0 12px 32px -18px rgba(20, 20, 19, 0.08);
+}
+
+.studio-surface-hover {
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.studio-surface-hover:hover {
+  transform: translateY(-2px);
+  border-color: #D0CEC5;
+  box-shadow:
+    0 2px 6px rgba(20, 20, 19, 0.04),
+    0 20px 42px -18px rgba(20, 20, 19, 0.12);
+}
+
+.resize-handle-x {
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.resize-handle-y {
+  cursor: row-resize;
+  touch-action: none;
+}
+
+/* Subtle SVG flow dash animation */
+@keyframes signalFlow {
+  to {
+    stroke-dashoffset: -48;
+  }
+}
+
+.animate-signal-flow {
+  stroke-dasharray: 6 6;
+  animation: signalFlow 2.6s linear infinite;
+}
+
+/* Soft ambient drift for subtle floating particles */
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 5.5s ease-in-out infinite;
+}
+
+.animate-float-slower {
+  animation: floatSlow 7.2s ease-in-out infinite;
+}
+
+/* Print styles for Certificate and Documentation export */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+  .print-area {
+    position: fixed;
+    inset: 0;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 24px !important;
+    background: #FFFFFF !important;
+    box-shadow: none !important;
+    border: none !important;
+    z-index: 99999;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
