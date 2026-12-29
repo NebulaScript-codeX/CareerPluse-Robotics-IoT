@@ -20,17 +20,25 @@ export function CertificateVerifyModal({
   onClose,
 }: CertificateVerifyModalProps) {
   const [code, setCode] = useState(initialCode);
+  const [studentIdInput, setStudentIdInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<CertificateVerifyResponse | null>(null);
   const [exporting, setExporting] = useState(false);
 
-  async function verifyCode(target: string) {
+  async function verifyCode(target: string, studentIdVal = studentIdInput) {
     const cleaned = target.trim().toUpperCase();
-    if (!cleaned) return;
+    const cleanedStudent = studentIdVal.trim();
+    if (!cleaned || !cleanedStudent) {
+      setResult({ valid: false, error: 'Please enter both Certificate ID and Student ID.' });
+      return;
+    }
     setLoading(true);
     setResult(null);
     try {
-      const res = await fetch(`/api/certificates/verify/${encodeURIComponent(cleaned)}`);
+      const res = await fetch(
+        `http://localhost:5000/api/certificates/verify/${encodeURIComponent(cleaned)}?studentId=${encodeURIComponent(cleanedStudent)}`,
+        { cache: 'no-store' }
+      );
       const body = (await res.json()) as CertificateVerifyResponse;
       setResult(body);
     } catch {
@@ -94,18 +102,27 @@ export function CertificateVerifyModal({
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            void verifyCode(code);
+            void verifyCode(code, studentIdInput);
           }}
-          className="flex items-center gap-2"
+          className="flex flex-col gap-2.5"
         >
-          <div className="relative flex-1">
-            <Search className="w-3.5 h-3.5 text-[#5a6270] absolute left-3 top-1/2 -translate-y-1/2" />
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <div className="relative flex-1">
+              <Search className="w-3.5 h-3.5 text-[#5a6270] absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={code}
+                onChange={(e) => setCode(e.target.value.toUpperCase())}
+                placeholder="Certificate ID (CP-RIOT-XXXXXXXX)"
+                className="w-full pl-9 pr-3 py-2.5 text-xs font-mono-num bg-white border border-[#e3e6ec] rounded-xl text-[#0d0f12] focus:outline-none focus:border-[#0d0f12]"
+              />
+            </div>
             <input
               type="text"
-              value={code}
-              onChange={(e) => setCode(e.target.value.toUpperCase())}
-              placeholder="CP-RIOT-XXXXXXXX"
-              className="w-full pl-9 pr-3 py-2.5 text-xs font-mono-num bg-white border border-[#e3e6ec] rounded-xl text-[#0d0f12] focus:outline-none focus:border-[#0d0f12]"
+              value={studentIdInput}
+              onChange={(e) => setStudentIdInput(e.target.value)}
+              placeholder="Student ID (e.g. stu_demo_001)"
+              className="flex-1 px-3 py-2.5 text-xs font-mono-num bg-white border border-[#e3e6ec] rounded-xl text-[#0d0f12] focus:outline-none focus:border-[#0d0f12]"
             />
           </div>
           <button

@@ -57,6 +57,8 @@ export default function MasterProgressPage({ onOpenModule, onOpenVault }) {
 
   useEffect(() => {
     loadAll();
+    window.addEventListener('cp:progress-updated', loadAll);
+    return () => window.removeEventListener('cp:progress-updated', loadAll);
   }, [loadAll]);
 
   const moduleMetrics = useMemo(() => {

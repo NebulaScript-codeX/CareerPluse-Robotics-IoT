@@ -44,7 +44,10 @@ export function Module1OriginalHost({
   // Load real MongoDB progress on mount
   const loadProgress = useCallback(async () => {
     try {
-      const res = await fetch(`${API_BASE}/api/modules/1`, { headers: authHeaders() });
+      const res = await fetch(`${API_BASE}/api/course/modules/1`, {
+        headers: authHeaders(),
+        cache: 'no-store',
+      });
       const payload = await res.json();
       if (!payload?.success || !payload?.data) return;
 
@@ -101,7 +104,7 @@ export function Module1OriginalHost({
   );
 
   const handleLabComplete = useCallback(
-    async (id: string) => {
+    async (id: string): Promise<boolean> => {
       const idx = module.practicalActivities.findIndex((p) => p.practicalId === id);
       const labNumber = idx >= 0 ? idx + 1 : 1;
       try {
@@ -121,10 +124,18 @@ export function Module1OriginalHost({
           throw new Error(payload?.message || 'Unable to save lab completion.');
         }
         setCompletedLabs((prev) => (prev.includes(id) ? prev : [...prev, id]));
-        toast.success(`Lab ${labNumber} validated and saved.`);
+        if (payload.alreadyCompleted) {
+          toast.success(`Lab ${labNumber} is already completed.`);
+        } else if (payload.xpAwarded) {
+          toast.success(`Lab ${labNumber} completed! +${payload.xpAwarded} XP awarded.`);
+        } else {
+          toast.success(`Lab ${labNumber} validated and saved.`);
+        }
         onProgressChanged?.();
+        return true;
       } catch (err) {
         toast.error(err instanceof Error ? err.message : 'Failed to save lab completion.');
+        return false;
       }
     },
     [module.practicalActivities, onProgressChanged]

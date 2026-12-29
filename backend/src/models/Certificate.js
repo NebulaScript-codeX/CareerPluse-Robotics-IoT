@@ -21,8 +21,11 @@ const certificateSchema = new mongoose.Schema(
     totalXpAtIssuance: { type: Number, required: true },
     issuer: { type: String, default: 'CareerPluse Robotics & IoT Academy' },
     program: { type: String, default: 'Robotics & IoT Master Engineering Program' },
+    status: { type: String, enum: ['valid', 'revoked'], default: 'valid' },
   },
   { timestamps: true }
 );
+
+certificateSchema.index({ studentId: 1, achievementId: 1 }, { unique: true });
 
 export default mongoose.model('Certificate', certificateSchema);

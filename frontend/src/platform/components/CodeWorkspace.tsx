@@ -127,7 +127,7 @@ export function CodeWorkspace({
           </button>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           {onChangeLanguage && (
             <select
               aria-label="Firmware language"
@@ -144,35 +144,39 @@ export function CodeWorkspace({
           )}
           {subTab === 'editor' && isCpp && (
             <button
+              type="button"
               onClick={() => onChangeCode(formatCppCode(code))}
-              className="border border-[#DCDCD6] bg-white px-2 py-1 text-[11px] font-medium text-[#141414] hover:bg-[#EEEEEB]"
+              className="shrink-0 whitespace-nowrap border border-[#DCDCD6] bg-white px-2 py-1 text-[11px] font-medium text-[#141414] hover:bg-[#EEEEEB]"
             >
               Format
             </button>
           )}
           <button
+            type="button"
             onClick={() => {
               onChangeCode(defaultCode);
               onResetCode();
             }}
-            className="flex items-center gap-1 border border-[#DCDCD6] bg-white px-2 py-1 text-[11px] font-medium text-[#5C5C58] hover:bg-[#EEEEEB]"
+            className="flex shrink-0 items-center gap-1 whitespace-nowrap border border-[#DCDCD6] bg-white px-2 py-1 text-[11px] font-medium text-[#5C5C58] hover:bg-[#EEEEEB]"
           >
             <RotateCcw className="h-3 w-3" />
             Reset
           </button>
           {mcuState.running ? (
             <button
+              type="button"
               onClick={onStopCode}
-              className="flex items-center gap-1 bg-[#B42318] px-2.5 py-1 text-[11px] font-medium text-white hover:bg-[#912018]"
+              className="flex shrink-0 items-center gap-1 whitespace-nowrap bg-[#B42318] px-2.5 py-1 text-[11px] font-medium text-white hover:bg-[#912018]"
             >
               <Square className="h-3 w-3" />
               Stop
             </button>
           ) : (
             <button
+              type="button"
               ref={onRegisterRunAnchor}
               onClick={onRunCode}
-              className="flex items-center gap-1 bg-[#141414] px-2.5 py-1 text-[11px] font-medium text-white hover:bg-[#2E2E2E]"
+              className="flex shrink-0 items-center gap-1 whitespace-nowrap bg-[#141414] px-2.5 py-1 text-[11px] font-medium text-white hover:bg-[#2E2E2E]"
             >
               <Play className="h-3 w-3" />
               Compile &amp; Run

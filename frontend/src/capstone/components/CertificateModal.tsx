@@ -1,7 +1,9 @@
-import { Printer, X, ShieldCheck } from 'lucide-react';
-import { BrandLogo } from './BrandLogo';
+import { useEffect } from 'react';
+import { Download, Printer, X, ShieldCheck } from 'lucide-react';
 import { CapstoneProjectState, StudentProfile } from '../types/studio';
 import { formatDate } from '../utils/cn';
+import { exportVerifiableCertificatePdf } from '../../vault/utils/certificatePdf';
+import careerPluseLogo from '../../landing/assets/careerpluse-logo.jpg';
 
 interface CertificateModalProps {
   project: CapstoneProjectState;
@@ -10,115 +12,197 @@ interface CertificateModalProps {
 }
 
 export function CertificateModal({ project, student, onClose }: CertificateModalProps) {
-  const isOfficiallyValidated = project.status === 'Approved';
-  const certId = `CP-${project.id.toUpperCase().slice(0, 3)}-2026-DEMO-${student.id.slice(-3).toUpperCase()}`;
+  const certId = `CP-CAP-${project.id.toUpperCase().slice(0, 3)}-${student.id.slice(-6).toUpperCase()}`;
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
 
   const handlePrint = () => {
     window.print();
   };
 
+  const handleExportPdf = async () => {
+    await exportVerifiableCertificatePdf({
+      certificateId: certId,
+      verificationHash: `${certId}-${student.id}-CAPSTONE-900XP`.padEnd(64, '0').slice(0, 64),
+      studentId: student.id,
+      studentName: student.name,
+      cohort: 'Robotics & IoT Capstone Cohort',
+      location: 'India',
+      achievementId: `capstone-${project.id}`,
+      achievementTitle: project.title,
+      category: 'robotics',
+      rarity: 'legendary',
+      syllabusModule: `${project.code} · Capstone Project`,
+      description: `Completed the virtual engineering simulation, configuration, coding, testing, and documentation workflow for ${project.title}.`,
+      xpAwarded: 900,
+      claimedAt: project.submittedAt || new Date().toISOString(),
+      engineeringRankName: 'Robotics Engineer',
+      engineeringRankLevel: 5,
+      totalXpAtIssuance: 0,
+      issuer: 'CareerPluse Robotics & IoT Academy',
+      program: 'Robotics & IoT Master Engineering Program',
+    });
+  };
+
   return (
-    <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-white rounded-lg border border-[#E7E7E5] max-w-4xl w-full shadow-2xl overflow-hidden">
-        {/* Modal Toolbar (hidden in print) */}
-        <div className="no-print px-6 py-3.5 border-b border-[#E7E7E5] bg-[#F7F7F5] flex items-center justify-between gap-4">
+    <div
+      className="fixed inset-0 z-[1200] flex items-center justify-center bg-black/55 p-4 overflow-y-auto"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Capstone project completion certificate"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div
+        className="relative max-w-4xl w-full rounded-2xl border border-[#E7E7E5] bg-white shadow-2xl overflow-hidden my-auto"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Modal Toolbar (excluded from print) */}
+        <div className="no-print flex flex-wrap items-center justify-between gap-3 border-b border-[#E7E7E5] bg-[#F7F7F5] px-5 py-3">
           <div className="flex items-center gap-2 text-xs text-[#686868]">
-            <ShieldCheck className="w-4 h-4 text-[#171717]" />
-            <span className="font-medium text-[#171717]">
-              {isOfficiallyValidated ? 'Submitted Project Certificate Preview' : 'Sample Certificate (DEMO — Not Officially Issued)'}
+            <ShieldCheck className="h-4 w-4 text-[#171717]" />
+            <span className="font-semibold text-[#171717]">
+              Capstone Completion Certificate Preview
             </span>
           </div>
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-[#171717] text-white text-xs font-medium hover:bg-[#2a2a2a] transition-colors cursor-pointer"
+              onClick={handleExportPdf}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#F2B705] px-3.5 py-1.5 text-xs font-semibold text-[#171717] transition hover:bg-[#e0a800] cursor-pointer"
             >
-              <Printer className="w-3.5 h-3.5 text-[#F2B705]" />
-              Print / Save PDF
+              <Download className="h-3.5 w-3.5" />
+              Export PDF
+            </button>
+            <button
+              type="button"
+              onClick={handlePrint}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#171717] px-3.5 py-1.5 text-xs font-medium text-white transition hover:bg-[#2a2a2a] cursor-pointer"
+            >
+              <Printer className="h-3.5 w-3.5 text-[#F2B705]" />
+              Print
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-md text-[#686868] hover:text-[#171717] hover:bg-[#E7E7E5] transition-colors cursor-pointer"
-              aria-label="Close certificate"
+              className="ml-1 inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#d8dbe2] bg-white text-[#5a6270] transition hover:border-[#171717] hover:text-[#171717] cursor-pointer"
+              aria-label="Close certificate preview"
             >
-              <X className="w-4 h-4" />
+              <X className="h-4 w-4" />
             </button>
           </div>
         </div>
 
         {/* Printable Certificate Sheet */}
-        <div className="print-area p-8 sm:p-12 bg-white">
-          <div className="border-2 border-[#171717] p-8 sm:p-12 relative">
-            <div className="border border-[#F2B705] p-6 sm:p-10 text-center space-y-6">
-              {/* Header with official CareerPluse logo */}
-              <div className="flex flex-col items-center gap-3">
-                <BrandLogo imgClassName="h-14 w-14" className="gap-3" />
+        <div className="print-area bg-white p-6 sm:p-10">
+          <div className="relative border-2 border-[#171717] p-6 sm:p-8">
+            {/* Refined Gold Corner Accents */}
+            <div className="pointer-events-none absolute left-2 top-2 h-6 w-6 border-l-2 border-t-2 border-[#F2B705]" />
+            <div className="pointer-events-none absolute right-2 top-2 h-6 w-6 border-r-2 border-t-2 border-[#F2B705]" />
+            <div className="pointer-events-none absolute bottom-2 left-2 h-6 w-6 border-b-2 border-l-2 border-[#F2B705]" />
+            <div className="pointer-events-none absolute bottom-2 right-2 h-6 w-6 border-b-2 border-r-2 border-[#F2B705]" />
+
+            <div className="border border-[#F2B705]/70 px-6 py-8 sm:px-10 sm:py-10 text-center space-y-5">
+              {/* Official CareerPluse Logo Header */}
+              <div className="flex flex-col items-center gap-2.5">
+                <img
+                  src={careerPluseLogo}
+                  alt="CareerPluse"
+                  className="h-14 w-auto object-contain"
+                />
                 <div className="space-y-0.5">
-                  <p className="font-display text-lg font-bold tracking-tight text-[#171717]">
-                    CareerPluse Engineering Studio
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#686868]">
+                    Robotics &amp; IoT Master Engineering Program
                   </p>
-                  <p className="text-xs text-[#686868]">HEAL BHARAT SERVICES LLP</p>
                 </div>
               </div>
 
-              <div className="w-20 h-0.5 bg-[#F2B705] mx-auto" />
+              <div className="mx-auto h-0.5 w-20 bg-[#F2B705]" />
 
-              <div className="space-y-2">
-                <p className="text-xs font-mono tracking-widest text-[#686868]">
-                  DEMO PROTOTYPE CERTIFICATE
+              <div className="space-y-1.5">
+                <p className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#9a6b00]">
+                  Verified Capstone Achievement
                 </p>
-                <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#171717] tracking-tight">
+                <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#171717]">
                   Certificate of Capstone Project Completion
                 </h2>
               </div>
 
-              <p className="text-sm text-[#686868] max-w-xl mx-auto">
+              <p className="text-xs uppercase tracking-[0.22em] text-[#686868]">
                 This certifies that
               </p>
 
-              <p className="font-display text-2xl sm:text-3xl font-bold text-[#171717] border-b border-[#E7E7E5] pb-3 max-w-md mx-auto">
-                {student.name}
-              </p>
+              {/* Prestigious Centered Student Name Centerpiece */}
+              <div className="mx-auto max-w-xl py-2 text-center">
+                <p
+                  className="mx-auto text-center text-[#0d0f12] leading-tight"
+                  style={{
+                    fontFamily: "Georgia, 'Playfair Display', 'Times New Roman', serif",
+                    fontStyle: 'italic',
+                    fontWeight: 700,
+                    fontSize: 'clamp(2.1rem, 4.4vw, 3.1rem)',
+                    letterSpacing: '0.02em',
+                    margin: 0,
+                  }}
+                >
+                  {student.name}
+                </p>
+                <div className="mt-3 flex items-center justify-center gap-3">
+                  <span className="h-[1px] w-20 bg-[#F2B705]/80" />
+                  <span className="h-2 w-2 rotate-45 border border-[#F2B705] bg-[#fff8e1]" />
+                  <span className="h-[1px] w-20 bg-[#F2B705]/80" />
+                </div>
+              </div>
 
-              <p className="text-sm text-[#686868] max-w-2xl mx-auto leading-relaxed">
-                has completed the virtual engineering simulation, configuration, coding, testing, and documentation workflow for the capstone project
+              <p className="mx-auto max-w-xl text-sm leading-relaxed text-[#5a6270]">
+                has successfully completed the virtual engineering simulation, configuration, coding, testing, and documentation workflow for the capstone project
               </p>
 
               <div className="space-y-1">
-                <p className="font-display text-xl font-semibold text-[#171717]">
+                <p className="font-display text-xl font-bold text-[#171717]">
                   {project.title}
                 </p>
-                <p className="text-xs text-[#686868]">
+                <p className="text-xs font-medium text-[#686868]">
                   {project.code} · {project.category}
                 </p>
               </div>
 
-              <div className="pt-8 grid sm:grid-cols-3 gap-6 items-end text-xs text-[#686868] max-w-2xl mx-auto border-t border-[#E7E7E5]">
-                <div className="text-left space-y-1">
-                  <p className="font-mono text-[#171717] font-medium tabular-nums">
-                    {formatDate(project.submittedAt || Date.now())}
+              {/* Clean 2-Column Metadata Row (No Signatory Section) */}
+              <div className="mx-auto grid max-w-2xl grid-cols-1 gap-4 border-t border-[#E7E7E5] pt-6 text-xs sm:grid-cols-2">
+                <div className="space-y-1.5 text-left">
+                  <p className="text-[#686868]">
+                    Issue Date:{' '}
+                    <span className="font-semibold text-[#171717]">
+                      {formatDate(project.submittedAt || Date.now())}
+                    </span>
                   </p>
-                  <p>Issue Date</p>
+                  <p className="inline-flex items-center gap-1 rounded-full border border-[#F2B705]/50 bg-[#fff8e1] px-2.5 py-0.5 text-[11px] font-bold text-[#9a6b00]">
+                    ⚡ +900 XP Awarded
+                  </p>
                 </div>
 
-                <div className="text-center space-y-1">
-                  <div className="border-b border-[#171717]/40 w-36 mx-auto mb-1" />
-                  <p className="font-medium text-[#171717]">Authorized Signatory</p>
-                  <p>HEAL BHARAT SERVICES LLP</p>
-                </div>
-
-                <div className="text-right space-y-1">
-                  <p className="font-mono text-[#171717] font-medium tabular-nums">
-                    {certId}
+                <div className="space-y-1 text-left sm:text-right font-mono text-[11px] text-[#171717]">
+                  <p className="whitespace-nowrap">
+                    <span className="text-[#686868]">STUDENT ID: </span>
+                    <span className="font-semibold">{student.id}</span>
                   </p>
-                  <p>Demo Verification ID</p>
+                  <p className="whitespace-nowrap">
+                    <span className="text-[#686868]">CERTIFICATE ID: </span>
+                    <span className="font-semibold">{certId}</span>
+                  </p>
                 </div>
               </div>
 
-              <p className="text-[11px] text-[#686868] pt-2">
-                Note: This preview certificate is labeled DEMO inside the browser prototype and is not an officially issued credential until verified capstone approval is completed.
+              {/* Subtle Company Attribution */}
+              <p className="pt-2 text-[11px] italic text-[#737a88]">
+                CareerPluse · By Heal Bharat Services
               </p>
             </div>
           </div>

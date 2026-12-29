@@ -1,7 +1,8 @@
+import careerPluseLogo from '../../landing/assets/careerpluse-logo.jpg';
+
 export const MAX_COURSE_XP = 18000;
 
-export const CAREERPLUSE_LOGO_URL =
-  '/assets/aistudio/WhatsApp_Image_2026-12-13_at_9.10.35_PM_b628c7b3.jpeg';
+export const CAREERPLUSE_LOGO_URL = careerPluseLogo;
 
 export type AchievementCategory =
   | 'electronics'

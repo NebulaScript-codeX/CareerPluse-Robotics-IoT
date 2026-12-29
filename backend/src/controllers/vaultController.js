@@ -459,12 +459,30 @@ export async function getLeaderboardVault(req, res) {
 export async function verifyCertificate(req, res) {
   try {
     const certificateId = String(req.params.certificateId || '').trim();
+    const studentId = String(req.query.studentId || '').trim();
     const cert = await Certificate.findOne({ certificateId }).lean();
     if (!cert) {
-      return res.status(404).json({ valid: false, error: 'Certificate ID not found.' });
+      return res.status(404).json({
+        valid: false,
+        error: 'Certificate could not be verified. Please check both IDs.',
+      });
+    }
+    if (studentId && cert.studentId !== studentId) {
+      return res.status(404).json({
+        valid: false,
+        error: 'Certificate could not be verified. Please check both IDs.',
+      });
+    }
+    if (cert.status === 'revoked') {
+      return res.status(403).json({
+        valid: false,
+        revoked: true,
+        error: 'Certificate Revoked',
+      });
     }
     return res.status(200).json({
       valid: true,
+      status: cert.status || 'valid',
       certificate: {
         ...cert,
         claimedAt: new Date(cert.claimedAt).toISOString(),

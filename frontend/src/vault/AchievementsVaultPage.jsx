@@ -296,7 +296,8 @@ export default function AchievementsVaultPage() {
       {/* Certificate Verification Modal */}
       {verifyCertId !== null && (
         <CertificateVerifyModal
-          initialCertificateId={verifyCertId}
+          open={true}
+          initialCode={verifyCertId}
           onClose={() => setVerifyCertId(null)}
         />
       )}

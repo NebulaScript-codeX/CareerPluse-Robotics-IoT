@@ -87,6 +87,8 @@ export default function StudentDashboardOverview({ student, onNavigate }) {
 
   useEffect(() => {
     fetchDashboard();
+    window.addEventListener('cp:progress-updated', fetchDashboard);
+    return () => window.removeEventListener('cp:progress-updated', fetchDashboard);
   }, [fetchDashboard]);
 
   const handleClaimDailyXP = async () => {
@@ -194,6 +196,26 @@ export default function StudentDashboardOverview({ student, onNavigate }) {
 
   return (
     <main className="cp-sd-wrap">
+      {/* Top Right Status Pills */}
+      <div className="mb-3 flex items-center justify-end gap-2">
+        <div
+          className="inline-flex items-center gap-1.5 rounded-full border border-[#d8dbe2] bg-[#0d0f12] px-3.5 py-2 text-xs font-bold text-white"
+          title={`Total XP: ${xp.totalXP.toLocaleString()} / ${xp.maxXP.toLocaleString()} (${xp.rank.currentRank})`}
+        >
+          <Zap size={14} className="text-[#f2b705]" />
+          <span className="font-mono tabular-nums">
+            {xp.totalXP.toLocaleString()} / {xp.maxXP.toLocaleString()} XP
+          </span>
+        </div>
+        <div
+          className="inline-flex items-center gap-1.5 rounded-full border border-[#d8dbe2] bg-[#0d0f12] px-3.5 py-2 text-xs font-bold text-white"
+          title={`Daily Streak (IST): ${streak.currentStreak} day(s) · Best: ${streak.longestStreak}d`}
+        >
+          <Flame size={14} className="text-[#f2b705]" />
+          <span className="font-mono tabular-nums">{streak.currentStreak}d</span>
+        </div>
+      </div>
+
       {/* Header */}
       <header className="cp-sd-hero">
         <div>
@@ -209,22 +231,6 @@ export default function StudentDashboardOverview({ student, onNavigate }) {
         </div>
 
         <div className="cp-sd-hero-actions">
-          <div
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#d8dbe2] bg-[#0d0f12] px-3.5 py-2 text-xs font-bold text-white"
-            title={`Total XP: ${xp.totalXP.toLocaleString()} / ${xp.maxXP.toLocaleString()} (${xp.rank.currentRank})`}
-          >
-            <Zap size={14} className="text-[#f2b705]" />
-            <span className="font-mono tabular-nums">
-              {xp.totalXP.toLocaleString()} / {(xp.rank.nextRankThreshold || xp.maxXP).toLocaleString()} XP
-            </span>
-          </div>
-          <div
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#d8dbe2] bg-[#0d0f12] px-3.5 py-2 text-xs font-bold text-white"
-            title={`Daily Streak (IST): ${streak.currentStreak} day(s) · Best: ${streak.longestStreak}d`}
-          >
-            <Flame size={14} className="text-[#f2b705]" />
-            <span className="font-mono tabular-nums">{streak.currentStreak}d</span>
-          </div>
           <button
             type="button"
             className="cp-sd-btn-yellow"
@@ -424,8 +430,9 @@ export default function StudentDashboardOverview({ student, onNavigate }) {
         </article>
       </section>
 
-      {/* Milestones + Recent Projects */}
-      <section className="cp-sd-grid-2">
+      {/* Milestones + Daily Goal (Left) | Recent Projects + XP Breakdown (Right) */}
+      <section className="cp-sd-grid-2" style={{ alignItems: 'start' }}>
+        <div className="flex flex-col gap-5">
         <article className="cp-sd-panel">
           <div className="cp-sd-panel-head">
             <h3 className="cp-sd-panel-title">
@@ -453,81 +460,6 @@ export default function StudentDashboardOverview({ student, onNavigate }) {
           )}
         </article>
 
-        <article className="cp-sd-panel">
-          <div className="cp-sd-panel-head">
-            <h3 className="cp-sd-panel-title">
-              <FolderGit2 size={18} /> Recent Projects
-            </h3>
-            <span className="cp-sd-panel-sub">
-              {courseProgress.completedProjects}/{courseProgress.totalProjects} submitted
-            </span>
-          </div>
-          <div className="cp-sd-project-list">
-            {recentProjects.map((p) => (
-              <div key={p.id} className="cp-sd-project-item">
-                <div>
-                  <div className="cp-sd-project-title">{p.title}</div>
-                  <div className="cp-sd-project-sub">
-                    Module {p.moduleId} · {p.type}
-                    {p.updatedAt ? ` · ${formatShortDate(p.updatedAt)}` : ''}
-                  </div>
-                </div>
-                <span className={`cp-sd-status-pill ${p.status}`}>
-                  {p.status.replace('_', ' ')}
-                </span>
-              </div>
-            ))}
-          </div>
-
-          {/* Achievement Showcase — fills blank space cleanly with live Vault badges */}
-          <div className="mt-4 border-t border-[#eceef2] pt-3.5">
-            <div className="mb-2.5 flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 font-['Space_Grotesk'] text-xs font-bold text-[#0d0f12]">
-                <Award size={14} style={{ color: '#c99400' }} /> Achievement Showcase
-              </span>
-              <button
-                type="button"
-                onClick={() => onNavigate?.('achievements')}
-                className="text-[11px] font-semibold text-[#6b7280] hover:text-[#0d0f12]"
-              >
-                View Vault →
-              </button>
-            </div>
-            <div className="grid grid-cols-3 gap-2">
-              {showcaseBadges.map((b) => (
-                <button
-                  key={b.id}
-                  type="button"
-                  onClick={() => onNavigate?.('achievements')}
-                  className="group flex flex-col items-center rounded-xl border border-[#e4e6eb] bg-[#f8f9fb] px-2 py-2.5 text-center transition hover:border-[#0d0f12] hover:bg-white"
-                >
-                  <div className="mb-1.5 h-12 w-12 overflow-hidden">
-                    <BadgeSnapshotImg
-                      badgeId={b.id}
-                      finish={b.status === 'claimed' ? 'claimed' : b.status === 'locked' ? 'locked' : 'studio'}
-                      alt={b.title}
-                      className="h-full w-full object-contain"
-                    />
-                  </div>
-                  <div className="line-clamp-2 text-[10px] font-bold leading-tight text-[#0d0f12]">
-                    {b.title}
-                  </div>
-                  <div className="mt-0.5 font-mono text-[9px] text-[#6b7280]">
-                    {b.status === 'claimed'
-                      ? 'Claimed'
-                      : b.status === 'ready'
-                      ? 'Ready to Claim'
-                      : `${b.progressPercent || 0}%`}
-                  </div>
-                </button>
-              ))}
-            </div>
-          </div>
-        </article>
-      </section>
-
-      {/* Study Planner + XP Breakdown */}
-      <section className="cp-sd-grid-2">
         <article className="cp-sd-panel">
           <div className="cp-sd-panel-head" style={{ marginBottom: 10 }}>
             <h3 className="cp-sd-panel-title">
@@ -701,38 +633,112 @@ export default function StudentDashboardOverview({ student, onNavigate }) {
           </div>
         </article>
 
-        <article className="cp-sd-panel">
+        </div>
+        <div className="flex flex-col gap-5">
+          <article className="cp-sd-panel">
           <div className="cp-sd-panel-head">
-            <h3 className="cp-sd-panel-title">XP Analytics Breakdown</h3>
-            <span className="cp-sd-panel-sub">Verified transactions</span>
+            <h3 className="cp-sd-panel-title">
+              <FolderGit2 size={18} /> Recent Projects
+            </h3>
+            <span className="cp-sd-panel-sub">
+              {courseProgress.completedProjects}/{courseProgress.totalProjects} submitted
+            </span>
           </div>
-          <div className="cp-sd-breakdown-grid">
-            <div className="cp-sd-breakdown-card">
-              <div className="cp-sd-breakdown-label">Daily Claims</div>
-              <div className="cp-sd-breakdown-val">{xp.breakdown.daily} XP</div>
+          <div className="cp-sd-project-list">
+            {recentProjects.map((p) => (
+              <div key={p.id} className="cp-sd-project-item">
+                <div>
+                  <div className="cp-sd-project-title">{p.title}</div>
+                  <div className="cp-sd-project-sub">
+                    Module {p.moduleId} · {p.type}
+                    {p.updatedAt ? ` · ${formatShortDate(p.updatedAt)}` : ''}
+                  </div>
+                </div>
+                <span className={`cp-sd-status-pill ${p.status}`}>
+                  {p.status.replace('_', ' ')}
+                </span>
+              </div>
+            ))}
+          </div>
+
+          {/* Achievement Showcase — fills blank space cleanly with live Vault badges */}
+          <div className="mt-4 border-t border-[#eceef2] pt-3.5">
+            <div className="mb-2.5 flex items-center justify-between">
+              <span className="inline-flex items-center gap-1.5 font-['Space_Grotesk'] text-xs font-bold text-[#0d0f12]">
+                <Award size={14} style={{ color: '#c99400' }} /> Achievement Showcase
+              </span>
+              <button
+                type="button"
+                onClick={() => onNavigate?.('achievements')}
+                className="text-[11px] font-semibold text-[#6b7280] hover:text-[#0d0f12]"
+              >
+                View Vault →
+              </button>
             </div>
-            <div className="cp-sd-breakdown-card">
-              <div className="cp-sd-breakdown-label">Lessons</div>
-              <div className="cp-sd-breakdown-val">{xp.breakdown.lessons} XP</div>
-            </div>
-            <div className="cp-sd-breakdown-card">
-              <div className="cp-sd-breakdown-label">Practical Labs</div>
-              <div className="cp-sd-breakdown-val">{xp.breakdown.labs} XP</div>
-            </div>
-            <div className="cp-sd-breakdown-card">
-              <div className="cp-sd-breakdown-label">Mini Projects</div>
-              <div className="cp-sd-breakdown-val">{xp.breakdown.miniProjects} XP</div>
-            </div>
-            <div className="cp-sd-breakdown-card">
-              <div className="cp-sd-breakdown-label">Capstones</div>
-              <div className="cp-sd-breakdown-val">{xp.breakdown.capstones} XP</div>
-            </div>
-            <div className="cp-sd-breakdown-card">
-              <div className="cp-sd-breakdown-label">Avg / Active Day</div>
-              <div className="cp-sd-breakdown-val">{learningAnalytics.avgXPPerActiveDay} XP</div>
+            <div className="grid grid-cols-3 gap-2">
+              {showcaseBadges.map((b) => (
+                <button
+                  key={b.id}
+                  type="button"
+                  onClick={() => onNavigate?.('achievements')}
+                  className="group flex flex-col items-center rounded-xl border border-[#e4e6eb] bg-[#f8f9fb] px-2 py-2.5 text-center transition hover:border-[#0d0f12] hover:bg-white"
+                >
+                  <div className="mb-1.5 h-12 w-12 overflow-hidden">
+                    <BadgeSnapshotImg
+                      badgeId={b.id}
+                      finish={b.status === 'claimed' ? 'claimed' : b.status === 'locked' ? 'locked' : 'studio'}
+                      alt={b.title}
+                      className="h-full w-full object-contain"
+                    />
+                  </div>
+                  <div className="line-clamp-2 text-[10px] font-bold leading-tight text-[#0d0f12]">
+                    {b.title}
+                  </div>
+                  <div className="mt-0.5 font-mono text-[9px] text-[#6b7280]">
+                    {b.status === 'claimed'
+                      ? 'Claimed'
+                      : b.status === 'ready'
+                      ? 'Ready to Claim'
+                      : `${b.progressPercent || 0}%`}
+                  </div>
+                </button>
+              ))}
             </div>
           </div>
         </article>
+        <article className="cp-sd-panel" style={{ padding: '14px 16px' }}>
+          <div className="cp-sd-panel-head" style={{ marginBottom: 8 }}>
+            <h3 className="cp-sd-panel-title" style={{ fontSize: 14 }}>XP Analytics Breakdown</h3>
+            <span className="cp-sd-panel-sub">Verified transactions</span>
+          </div>
+          <div className="cp-sd-breakdown-grid" style={{ gap: 8 }}>
+            <div className="cp-sd-breakdown-card" style={{ padding: '8px 10px' }}>
+              <div className="cp-sd-breakdown-label" style={{ fontSize: 10 }}>Daily Claims</div>
+              <div className="cp-sd-breakdown-val" style={{ fontSize: 15 }}>{xp.breakdown.daily} XP</div>
+            </div>
+            <div className="cp-sd-breakdown-card" style={{ padding: '8px 10px' }}>
+              <div className="cp-sd-breakdown-label" style={{ fontSize: 10 }}>Lessons</div>
+              <div className="cp-sd-breakdown-val" style={{ fontSize: 15 }}>{xp.breakdown.lessons} XP</div>
+            </div>
+            <div className="cp-sd-breakdown-card" style={{ padding: '8px 10px' }}>
+              <div className="cp-sd-breakdown-label" style={{ fontSize: 10 }}>Practical Labs</div>
+              <div className="cp-sd-breakdown-val" style={{ fontSize: 15 }}>{xp.breakdown.labs} XP</div>
+            </div>
+            <div className="cp-sd-breakdown-card" style={{ padding: '8px 10px' }}>
+              <div className="cp-sd-breakdown-label" style={{ fontSize: 10 }}>Mini Projects</div>
+              <div className="cp-sd-breakdown-val" style={{ fontSize: 15 }}>{xp.breakdown.miniProjects} XP</div>
+            </div>
+            <div className="cp-sd-breakdown-card" style={{ padding: '8px 10px' }}>
+              <div className="cp-sd-breakdown-label" style={{ fontSize: 10 }}>Capstones</div>
+              <div className="cp-sd-breakdown-val" style={{ fontSize: 15 }}>{xp.breakdown.capstones} XP</div>
+            </div>
+            <div className="cp-sd-breakdown-card" style={{ padding: '8px 10px' }}>
+              <div className="cp-sd-breakdown-label" style={{ fontSize: 10 }}>Avg / Active Day</div>
+              <div className="cp-sd-breakdown-val" style={{ fontSize: 15 }}>{learningAnalytics.avgXPPerActiveDay} XP</div>
+            </div>
+          </div>
+        </article>
+        </div>
       </section>
     </main>
   );

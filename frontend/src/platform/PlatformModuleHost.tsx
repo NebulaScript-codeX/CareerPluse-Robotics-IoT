@@ -4,6 +4,10 @@ import { ALL_MODULES } from './data/allModules';
 import { LessonView } from './components/LessonView';
 import { WorkbenchView } from './components/WorkbenchView';
 import { AssessmentView } from './components/AssessmentView';
+import {
+  CompletionCelebrationModal,
+  type CelebrationPayload,
+} from './components/CompletionCelebrationModal';
 import type { AssessmentAttemptRecord, CourseLesson, ModuleId, PracticalActivity } from './types/platform';
 
 const API_BASE = 'http://localhost:5000';
@@ -13,7 +17,9 @@ type StudioTab = 'lessons' | 'labs' | 'assessment' | 'project';
 interface PlatformModuleHostProps {
   moduleNumber: number;
   initialTab?: StudioTab;
+  initialLabNumber?: number;
   onBack: () => void;
+  onOpenNextModule?: (nextModuleNumber: number) => void;
   onProgressChanged?: () => void;
 }
 
@@ -28,7 +34,9 @@ function authHeaders() {
 export function PlatformModuleHost({
   moduleNumber,
   initialTab = 'lessons',
+  initialLabNumber,
   onBack,
+  onOpenNextModule,
   onProgressChanged,
 }: PlatformModuleHostProps) {
   const safeModuleNumber = Math.min(18, Math.max(1, Number(moduleNumber) || 1));
@@ -38,21 +46,26 @@ export function PlatformModuleHost({
 
   const [tab, setTab] = useState<StudioTab>(initialTab);
   const [activeLesson, setActiveLesson] = useState<CourseLesson>(module.lessons[0]);
-  const [activeLab, setActiveLab] = useState<PracticalActivity>(module.practicalActivities[0]);
+  const [activeLab, setActiveLab] = useState<PracticalActivity>(() => {
+    const idx = initialLabNumber ? Math.max(0, Math.min(module.practicalActivities.length - 1, initialLabNumber - 1)) : 0;
+    return module.practicalActivities[idx] || module.practicalActivities[0];
+  });
 
   const [completedLessons, setCompletedLessons] = useState<string[]>([]);
   const [completedActivities, setCompletedActivities] = useState<Record<string, string[]>>({});
   const [completedLabs, setCompletedLabs] = useState<string[]>([]);
   const [projectDone, setProjectDone] = useState(false);
   const [attemptHistory, setAttemptHistory] = useState<AssessmentAttemptRecord[]>([]);
+  const [celebration, setCelebration] = useState<CelebrationPayload | null>(null);
 
   // Reset active lesson/lab when switching modules
   useEffect(() => {
     setActiveLesson(module.lessons[0]);
-    setActiveLab(module.practicalActivities[0]);
+    const idx = initialLabNumber ? Math.max(0, Math.min(module.practicalActivities.length - 1, initialLabNumber - 1)) : 0;
+    setActiveLab(module.practicalActivities[idx] || module.practicalActivities[0]);
     setTab(initialTab);
     setAttemptHistory([]);
-  }, [module, initialTab]);
+  }, [module, initialTab, initialLabNumber]);
 
   // Load real MongoDB progress for the active module
   const loadProgress = useCallback(async () => {
@@ -111,7 +124,16 @@ export function PlatformModuleHost({
           throw new Error(payload?.message || 'Unable to save lesson progress.');
         }
         setCompletedLessons((prev) => (prev.includes(lessonId) ? prev : [...prev, lessonId]));
-        toast.success(`Lesson ${lessonNumber} completed.`);
+        const nextLesson = module.lessons[lessonNumber];
+        setCelebration({
+          kind: 'lesson',
+          moduleLabel,
+          moduleTitle: module.title,
+          title: module.lessons[idx]?.title || `Lesson ${lessonNumber}`,
+          xpAwarded: payload.alreadyCompleted ? 0 : Number(payload.xpAwarded ?? 25),
+          hasNext: Boolean(nextLesson || module.practicalActivities.length > 0),
+          nextLabel: nextLesson ? 'Next Lesson' : 'Go to Labs',
+        });
         onProgressChanged?.();
       } catch (err) {
         toast.error(err instanceof Error ? err.message : 'Failed to save lesson progress.');
@@ -141,7 +163,20 @@ export function PlatformModuleHost({
           throw new Error(payload?.message || 'Unable to save lab completion.');
         }
         setCompletedLabs((prev) => (prev.includes(id) ? prev : [...prev, id]));
-        toast.success('Lab completed successfully!');
+        if (payload.alreadyCompleted) {
+          toast.success(`Lab ${labNumber} is already completed.`);
+        } else {
+          const nextLab = module.practicalActivities[labNumber];
+          setCelebration({
+            kind: 'lab',
+            moduleLabel,
+            moduleTitle: module.title,
+            title: module.practicalActivities[idx]?.title || `Lab ${labNumber}`,
+            xpAwarded: Number(payload.xpAwarded ?? 100),
+            hasNext: true,
+            nextLabel: nextLab ? 'Next Lab' : 'Go to Assessment',
+          });
+        }
         onProgressChanged?.();
         return true;
       } catch (err) {
@@ -168,7 +203,20 @@ export function PlatformModuleHost({
         throw new Error(payload?.message || 'Unable to submit mini project.');
       }
       setProjectDone(true);
-      toast.success(`${moduleLabel} Mini Project saved to MongoDB.`);
+      if (!payload.alreadyCompleted) {
+        const hasNextModule = safeModuleNumber < 18;
+        setCelebration({
+          kind: 'project',
+          moduleLabel,
+          moduleTitle: module.title,
+          title: module.miniProject.title,
+          xpAwarded: Number(payload.xpAwarded ?? 180),
+          hasNext: true,
+          nextLabel: hasNextModule ? `Module ${String(safeModuleNumber + 1).padStart(2, '0')}` : 'Back to Modules',
+        });
+      } else {
+        toast.success(`${moduleLabel} Mini Project is already submitted.`);
+      }
       onProgressChanged?.();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to submit mini project.');
@@ -299,6 +347,39 @@ export function PlatformModuleHost({
           />
         )}
       </div>
+
+      <CompletionCelebrationModal
+        payload={celebration}
+        onClose={() => setCelebration(null)}
+        onBack={() => {
+          setCelebration(null);
+          onBack();
+        }}
+        onNext={() => {
+          const current = celebration;
+          setCelebration(null);
+          if (!current) return;
+          if (current.kind === 'lesson') {
+            const idx = module.lessons.findIndex((l) => l.lessonId === activeLesson.lessonId);
+            if (idx >= 0 && idx < module.lessons.length - 1) {
+              setActiveLesson(module.lessons[idx + 1]);
+            } else {
+              setTab('labs');
+            }
+          } else if (current.kind === 'lab') {
+            const idx = module.practicalActivities.findIndex((p) => p.practicalId === activeLab.practicalId);
+            if (idx >= 0 && idx < module.practicalActivities.length - 1) {
+              setActiveLab(module.practicalActivities[idx + 1]);
+            } else {
+              setTab('assessment');
+            }
+          } else if (safeModuleNumber < 18 && onOpenNextModule) {
+            onOpenNextModule(safeModuleNumber + 1);
+          } else {
+            onBack();
+          }
+        }}
+      />
     </div>
   );
 }

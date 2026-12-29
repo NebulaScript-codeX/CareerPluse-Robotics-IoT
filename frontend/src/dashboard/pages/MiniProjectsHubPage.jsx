@@ -213,16 +213,16 @@ export default function MiniProjectsHubPage({ onOpenProject }) {
                   {p.objective || p.description || 'End-to-end applied robotics & IoT engineering build.'}
                 </p>
               </div>
-              <div className="cp-hub-card-foot">
-                <span className="text-[11px] font-semibold text-[#6b7280]">
-                  {p.difficulty || 'Applied Build'}
+              <div className="cp-hub-card-foot flex-nowrap gap-2">
+                <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[#f5c518]/50 bg-[#fff8e1] px-2 py-0.5 text-[10px] font-bold text-[#9a6b00]">
+                  ⚡ {p.status === 'completed' ? 'Earned 180 XP' : '+180 XP'}
                 </span>
                 <button
                   type="button"
-                  className="cp-hub-launch-btn"
+                  className="cp-hub-launch-btn shrink-0 whitespace-nowrap"
                   onClick={() => onOpenProject?.(p.moduleId)}
                 >
-                  {p.status === 'completed' ? 'Continue Project' : 'Start Project'}{' '}
+                  {p.status === 'completed' ? 'Open Project' : 'Start Project'}{' '}
                   <ArrowRight className="h-3.5 w-3.5 text-[#f5c518]" />
                 </button>
               </div>

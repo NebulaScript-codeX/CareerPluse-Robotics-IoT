@@ -93,12 +93,28 @@ export function AchievementModal({
     setError(null);
     setPdfMessage(null);
     try {
-      const res = await fetch(`/api/certificates/achievement/${encodeURIComponent(current.id)}`);
-      const body = (await res.json()) as { certificate?: CertificateRecord; error?: string };
-      if (!res.ok || !body.certificate) {
-        throw new Error(body.error ?? 'Certificate record unavailable.');
+      if (!current.certificateId) {
+        throw new Error('Certificate ID unavailable for this badge.');
       }
-      const filename = await exportVerifiableCertificatePdf(body.certificate);
+      const token = localStorage.getItem('cp_auth_token');
+      const res = await fetch(
+        `http://localhost:5000/api/certificates/verify/${encodeURIComponent(current.certificateId)}`,
+        {
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+          cache: 'no-store',
+        }
+      );
+      const body = (await res.json()) as {
+        certificate?: CertificateRecord;
+        data?: { certificate?: CertificateRecord };
+        error?: string;
+        message?: string;
+      };
+      const certRecord = body.certificate || body.data?.certificate;
+      if (!res.ok || !certRecord) {
+        throw new Error(body.error || body.message || 'Certificate record unavailable.');
+      }
+      const filename = await exportVerifiableCertificatePdf(certRecord);
       setPdfMessage(`Exported ${filename}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not export PDF certificate.');

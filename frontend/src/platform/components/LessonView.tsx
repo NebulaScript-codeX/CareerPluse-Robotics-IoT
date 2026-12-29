@@ -858,7 +858,6 @@ export function LessonView({
         ) : associatedPractical ? (
           <button
             onClick={() => {
-              if (allActivitiesDone && !isLessonCompleted) onCompleteLesson(lesson.lessonId);
               onLaunchPractical(associatedPractical);
             }}
             className="flex items-center gap-1.5 bg-[#141414] px-4 py-2 text-[12px] font-medium text-white hover:bg-[#2E2E2E] whitespace-nowrap"
@@ -869,7 +868,6 @@ export function LessonView({
         ) : nextLesson ? (
           <button
             onClick={() => {
-              if (allActivitiesDone && !isLessonCompleted) onCompleteLesson(lesson.lessonId);
               onSelectLesson(nextLesson);
             }}
             className="flex items-center gap-1.5 bg-[#141414] px-4 py-2 text-[12px] font-medium text-white hover:bg-[#2E2E2E] whitespace-nowrap"
@@ -880,11 +878,6 @@ export function LessonView({
         ) : (
           <button
             onClick={() => {
-              if (!allActivitiesDone && !isLessonCompleted) {
-                handleCompleteLessonClick();
-                return;
-              }
-              if (!isLessonCompleted) onCompleteLesson(lesson.lessonId);
               onBack();
             }}
             className="flex items-center gap-1.5 bg-[#1D6E48] px-4 py-2 text-[12px] font-medium text-white hover:bg-[#175839] whitespace-nowrap"

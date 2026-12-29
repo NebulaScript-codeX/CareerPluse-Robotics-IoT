@@ -141,9 +141,10 @@ export async function seedXPConfig() {
     created.daily.totalXP +
     created.lessons.totalXP +
     created.labs.totalXP +
+    (created.assessments?.totalXP || 0) +
     created.miniProjects.totalXP +
     created.capstones.totalXP +
-    created.finalAssessment.totalXP;
+    (created.badges?.totalXP || 0);
   if (total !== 18000) {
     throw new Error(`XPRewardConfig total mismatch: expected 18000, got ${total}`);
   }
@@ -295,8 +296,8 @@ export async function claimDailyXP(studentId, enrollmentId = `enr_${studentId}`)
   }
 
   const totalClaims = await DailyXPClaim.countDocuments({ studentId, enrollmentId });
-  if (totalClaims >= 90) {
-    throw new Error('Maximum 90 daily XP claims reached');
+  if (totalClaims >= 840) {
+    throw new Error('Maximum 840 daily XP claims reached');
   }
 
   const idempotencyKey = `daily_${studentId}_${enrollmentId}_${istDate}`;
@@ -345,9 +346,9 @@ export async function getDailyClaimStatus(studentId, enrollmentId = `enr_${stude
   return {
     istDate,
     collectedToday: Boolean(todayClaim),
-    claimAvailable: !todayClaim && totalClaims < 90,
+    claimAvailable: !todayClaim && totalClaims < 840,
     totalClaimsCompleted: totalClaims,
     totalDailyXPEarned: totalClaims,
-    remainingClaims: Math.max(0, 90 - totalClaims),
+    remainingClaims: Math.max(0, 840 - totalClaims),
   };
 }

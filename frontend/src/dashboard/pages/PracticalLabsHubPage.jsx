@@ -19,6 +19,7 @@ export default function PracticalLabsHubPage({ onOpenLab }) {
       const token = localStorage.getItem('cp_auth_token');
       const res = await fetch(`${API_BASE}/api/course/labs`, {
         headers: { Authorization: `Bearer ${token}` },
+        cache: 'no-store',
       });
       const payload = await res.json();
       if (!res.ok || !payload?.success) {
@@ -35,12 +36,25 @@ export default function PracticalLabsHubPage({ onOpenLab }) {
 
   useEffect(() => {
     fetchLabs();
+    const handleRefresh = () => {
+      if (document.visibilityState === 'visible') {
+        fetchLabs();
+      }
+    };
+    window.addEventListener('focus', handleRefresh);
+    document.addEventListener('visibilitychange', handleRefresh);
+    window.addEventListener('cp:progress-updated', fetchLabs);
+    return () => {
+      window.removeEventListener('focus', handleRefresh);
+      document.removeEventListener('visibilitychange', handleRefresh);
+      window.removeEventListener('cp:progress-updated', fetchLabs);
+    };
   }, [fetchLabs]);
 
   const progressMap = useMemo(() => {
     const m = new Map();
     for (const p of progress) {
-      m.set(`${p.moduleId}:${p.labNumber}`, p);
+      m.set(`${Number(p.moduleId)}:${Number(p.labNumber)}`, p);
     }
     return m;
   }, [progress]);
@@ -48,7 +62,7 @@ export default function PracticalLabsHubPage({ onOpenLab }) {
   const enriched = useMemo(
     () =>
       labs.map((lb) => {
-        const prog = progressMap.get(`${lb.moduleId}:${lb.labNumber}`);
+        const prog = progressMap.get(`${Number(lb.moduleId)}:${Number(lb.labNumber)}`);
         return {
           ...lb,
           passed: Boolean(prog?.passed),
@@ -144,7 +158,7 @@ export default function PracticalLabsHubPage({ onOpenLab }) {
             <button
               type="button"
               className="cp-hub-cta"
-              onClick={() => onOpenLab?.(featured.moduleId)}
+              onClick={() => onOpenLab?.(featured.moduleId, featured.labNumber)}
             >
               <FlaskConical className="h-4 w-4 text-[#f5c518]" />
               Explore Next Lab: M{String(featured.moduleId).padStart(2, '0')} Lab {featured.labNumber}
@@ -233,14 +247,14 @@ export default function PracticalLabsHubPage({ onOpenLab }) {
                   {lb.objective || lb.description || 'Hands-on interactive robotics & IoT engineering lab.'}
                 </p>
               </div>
-              <div className="cp-hub-card-foot">
-                <span className="text-[11px] font-semibold text-[#6b7280]">
-                  {lb.attempts > 0 ? `${lb.attempts} attempt(s)` : '3D Workbench'}
+              <div className="cp-hub-card-foot flex-nowrap gap-2">
+                <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[#f5c518]/50 bg-[#fff8e1] px-2 py-0.5 text-[10px] font-bold text-[#9a6b00]">
+                  ⚡ {lb.passed ? 'Earned 100 XP' : '+100 XP'}
                 </span>
                 <button
                   type="button"
-                  className="cp-hub-launch-btn"
-                  onClick={() => onOpenLab?.(lb.moduleId)}
+                  className="cp-hub-launch-btn shrink-0 whitespace-nowrap"
+                  onClick={() => onOpenLab?.(lb.moduleId, lb.labNumber)}
                 >
                   Launch Lab <ArrowRight className="h-3.5 w-3.5 text-[#f5c518]" />
                 </button>

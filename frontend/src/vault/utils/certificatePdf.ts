@@ -32,7 +32,7 @@ export async function exportVerifiableCertificatePdf(
   cert: CertificateRecord,
   verifyBaseUrl = window.location.origin,
 ): Promise<string> {
-  const verifyUrl = `${verifyBaseUrl}/?verify=${encodeURIComponent(cert.certificateId)}`;
+  const verifyUrl = `${verifyBaseUrl}/?verify=${encodeURIComponent(cert.certificateId)}&studentId=${encodeURIComponent(cert.studentId)}`;
 
   // Generate high-res QR code, real Three.js 3D badge render, and load original logo in parallel
   const [qrDataUrl, badgeDataUrl, logoDataUrl] = await Promise.all([
@@ -118,10 +118,15 @@ export async function exportVerifiableCertificatePdf(
   doc.setTextColor(90, 98, 112);
   doc.text('This certifies that', 24, 67);
 
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(28);
+  doc.setFont('times', 'bolditalic');
+  doc.setFontSize(31);
   doc.setTextColor(13, 15, 18);
   doc.text(cert.studentName, 24, 79);
+
+  // Refined gold accent rule under recipient name
+  doc.setDrawColor(242, 183, 5);
+  doc.setLineWidth(0.6);
+  doc.line(24, 81.8, 128, 81.8);
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9.5);
@@ -193,20 +198,28 @@ export async function exportVerifiableCertificatePdf(
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(8.5);
   doc.setTextColor(13, 15, 18);
-  doc.text('Program Director · CareerPluse Labs', 24, 183);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8.2);
+  doc.setTextColor(13, 15, 18);
+  doc.text('Program Director · CareerPluse Labs', 24, 181.5);
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(7.2);
   doc.setTextColor(100, 108, 123);
-  doc.text('Robotics, Embedded Systems & IoT Faculty Board', 24, 187.2);
+  doc.text('Robotics, Embedded Systems & IoT Faculty Board', 24, 185.5);
+  doc.setFont('helvetica', 'italic');
+  doc.setFontSize(6.6);
+  doc.setTextColor(115, 122, 136);
+  doc.text('CareerPluse · By Heal Bharat Services', 24, 189.2);
 
   doc.setFont('courier', 'bold');
   doc.setFontSize(8);
   doc.setTextColor(13, 15, 18);
-  doc.text(`ID: ${cert.certificateId}`, 102, 179);
+  doc.text(`STUDENT ID:     ${cert.studentId}`, 102, 175.2);
+  doc.text(`CERTIFICATE ID: ${cert.certificateId}`, 102, 179.4);
   doc.setFont('courier', 'normal');
   doc.setFontSize(6.4);
   doc.setTextColor(90, 98, 112);
-  doc.text(`SHA-256: ${cert.verificationHash.slice(0, 32)}`, 102, 183.4);
+  doc.text(`SHA-256: ${cert.verificationHash.slice(0, 32)}`, 102, 183.6);
   doc.text(`         ${cert.verificationHash.slice(32)}`, 102, 186.8);
 
   // RIGHT PANEL: Studio-framed real 3D rendered badge + QR Verification Block

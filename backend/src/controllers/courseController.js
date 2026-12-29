@@ -14,6 +14,20 @@ import StudentXPProfile from '../models/StudentXPProfile.js';
 import { Achievement } from '../models/Achievement.js';
 import { awardXP, recordStreakActivity } from '../services/xpEngine.js';
 
+// Authoritative Unified 18,000 XP Allocation helpers
+// Lessons: 108 × 25 = 2,700 XP
+function getLessonXP() {
+  return 25;
+}
+// Labs: 54 × 100 = 5,400 XP
+function getLabXP() {
+  return 100;
+}
+// Mini Projects: 18 × 180 = 3,240 XP
+function getMiniProjectXP() {
+  return 180;
+}
+
 async function recomputeCourseProgress(studentId) {
   const [lessons, labs, projects] = await Promise.all([
     LessonProgress.find({ studentId, status: 'completed' }).lean(),
@@ -246,17 +260,18 @@ export async function completeLesson(req, res) {
 
     const progress = await recomputeCourseProgress(studentId);
     let xpAwarded = null;
+    const lessonXP = getLessonXP(moduleId);
     try {
       const xpRes = await awardXP({
         studentId,
         category: 'LESSON',
         activityId: `lesson_${moduleId}_${lessonNumber}`,
         activityType: 'LESSON_COMPLETED',
-        amount: 25,
+        amount: lessonXP,
         description: `Completed Module ${moduleId} Lesson ${lessonNumber}`,
         idempotencyKey: `lesson_${studentId}_${moduleId}_${lessonNumber}`,
       });
-      if (!xpRes.duplicate) xpAwarded = 25;
+      if (!xpRes.duplicate) xpAwarded = lessonXP;
     } catch {
       // Best-effort XP award; keep lesson completion persisted
       await recordStreakActivity(studentId).catch(() => {});
@@ -287,7 +302,8 @@ export async function submitLabAttempt(req, res) {
     }
 
     const existing = await LabProgress.findOne({ studentId, moduleId, labNumber }).lean();
-    const nowPassed = Boolean(existing?.passed || passed);
+    const alreadyCompleted = Boolean(existing?.passed);
+    const nowPassed = Boolean(alreadyCompleted || passed);
 
     let updated;
     if (existing) {
@@ -319,6 +335,8 @@ export async function submitLabAttempt(req, res) {
         updated = created.toObject();
       } catch (createErr) {
         if (createErr?.code === 11000) {
+          const raced = await LabProgress.findOne({ studentId, moduleId, labNumber }).lean();
+          const racedPassed = Boolean(raced?.passed || passed);
           updated = await LabProgress.findOneAndUpdate(
             { studentId, moduleId, labNumber },
             {
@@ -326,8 +344,8 @@ export async function submitLabAttempt(req, res) {
               $set: {
                 lastInputs: inputs,
                 lastResult: result,
-                passed: true,
-                completedAt: new Date(),
+                passed: racedPassed,
+                completedAt: racedPassed ? raced?.completedAt || new Date() : null,
               },
             },
             { returnDocument: 'after' }
@@ -338,26 +356,35 @@ export async function submitLabAttempt(req, res) {
       }
     }
 
+    if (!updated) {
+      return res.status(500).json({
+        success: false,
+        message: 'Failed to persist lab progress record in MongoDB.',
+      });
+    }
+
     const progress = await recomputeCourseProgress(studentId);
     let xpAwarded = null;
     if (nowPassed) {
+      const labXP = getLabXP(moduleId);
       try {
         const xpRes = await awardXP({
           studentId,
           category: 'LAB',
           activityId: `lab_${moduleId}_${labNumber}`,
           activityType: 'LAB_PASSED',
-          amount: 100,
+          amount: labXP,
           description: `Passed Module ${moduleId} Lab ${labNumber}`,
           idempotencyKey: `lab_${studentId}_${moduleId}_${labNumber}`,
         });
-        if (!xpRes.duplicate) xpAwarded = 100;
+        if (!xpRes.duplicate) xpAwarded = labXP;
       } catch {
         await recordStreakActivity(studentId).catch(() => {});
       }
     }
     return res.status(200).json({
       success: true,
+      alreadyCompleted,
       xpAwarded,
       data: { labProgress: updated, courseProgress: progress },
     });
@@ -397,17 +424,18 @@ export async function submitMiniProject(req, res) {
 
     const progress = await recomputeCourseProgress(studentId);
     let xpAwarded = null;
+    const projectXP = getMiniProjectXP(moduleId);
     try {
       const xpRes = await awardXP({
         studentId,
         category: 'MINI_PROJECT',
         activityId: `mini_project_${moduleId}`,
         activityType: 'MINI_PROJECT_COMPLETED',
-        amount: 250,
+        amount: projectXP,
         description: `Submitted Module ${moduleId} Mini Project`,
         idempotencyKey: `mini_project_${studentId}_${moduleId}`,
       });
-      if (!xpRes.duplicate) xpAwarded = 250;
+      if (!xpRes.duplicate) xpAwarded = projectXP;
     } catch {
       await recordStreakActivity(studentId).catch(() => {});
     }
@@ -455,11 +483,11 @@ export async function submitCapstone(req, res) {
         category: 'CAPSTONE',
         activityId: `capstone_${capstoneNumber}`,
         activityType: 'CAPSTONE_COMPLETED',
-        amount: 1000,
+        amount: 900,
         description: `Submitted Capstone ${capstoneNumber}`,
         idempotencyKey: `capstone_${studentId}_${capstoneNumber}`,
       });
-      if (!xpRes.duplicate) xpAwarded = 1000;
+      if (!xpRes.duplicate) xpAwarded = 900;
     } catch {
       await recordStreakActivity(studentId).catch(() => {});
     }

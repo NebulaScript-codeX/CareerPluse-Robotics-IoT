@@ -1283,7 +1283,17 @@ export function AssessmentView({
                 language={codeLanguage}
                 onChangeLanguage={setCodeLanguage}
                 onRunCode={handleRunCode}
-                onStopCode={() => setRunning(false)}
+                onStopCode={() => {
+                  setRunning(false);
+                  setMcuState((prev) => ({
+                    ...prev,
+                    running: false,
+                    serialLog: [
+                      ...(prev.serialLog || []),
+                      '[STOP] Firmware execution halted by user.',
+                    ],
+                  }));
+                }}
                 onResetCode={() => {
                   setMcuState(createInitialMcuState(question.scenario.mcuType ?? 'esp32_devkit'));
                   setCodeRan(false);

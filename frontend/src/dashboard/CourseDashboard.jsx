@@ -59,7 +59,13 @@ export default function CourseDashboard({ student, onLogout }) {
   const [moduleDetailLoading, setModuleDetailLoading] = useState(false);
   const [moduleDetailError, setModuleDetailError] = useState('');
   const [activeLesson, setActiveLesson] = useState(null);
-  const sidebarRefreshKey = 0;
+  const [sidebarRefreshKey, setSidebarRefreshKey] = useState(0);
+
+  useEffect(() => {
+    const bump = () => setSidebarRefreshKey((k) => k + 1);
+    window.addEventListener('cp:progress-updated', bump);
+    return () => window.removeEventListener('cp:progress-updated', bump);
+  }, []);
   const moduleDetailRequestId = useRef(0);
 
   const phases = useMemo(
@@ -318,13 +324,14 @@ export default function CourseDashboard({ student, onLogout }) {
           />
         ) : activeRoute === 'virtual-labs' ? (
           <PracticalLabsHubPage
-            onOpenLab={(modId) => {
+            onOpenLab={(modId, labNum) => {
               const num = Number(modId) || 1;
               setStudioInitialTab('labs');
               const nextRoute = `module-studio-${num}`;
               setActiveRoute(nextRoute);
-              if (window.location.pathname !== `/dashboard/${nextRoute}`) {
-                window.history.pushState({}, '', `/dashboard/${nextRoute}`);
+              const search = labNum ? `?lab=${Number(labNum)}` : '';
+              if (window.location.pathname !== `/dashboard/${nextRoute}` || window.location.search !== search) {
+                window.history.pushState({}, '', `/dashboard/${nextRoute}${search}`);
               }
             }}
           />
@@ -386,19 +393,33 @@ export default function CourseDashboard({ student, onLogout }) {
           <PlatformModuleHost
             moduleNumber={Number(activeRoute.replace('module-studio-', '')) || 1}
             initialTab={studioInitialTab}
+            initialLabNumber={Number(new URLSearchParams(window.location.search).get('lab')) || undefined}
             onBack={() => {
               const modNum = Number(activeRoute.replace('module-studio-', '')) || 1;
               refreshCourseMap();
               refreshModuleDetail(modNum);
+              window.dispatchEvent(new CustomEvent('cp:progress-updated'));
               setActiveRoute('modules');
               if (window.location.pathname !== '/dashboard/modules') {
                 window.history.pushState({}, '', '/dashboard/modules');
+              }
+            }}
+            onOpenNextModule={(nextMod) => {
+              refreshCourseMap();
+              refreshModuleDetail(nextMod);
+              window.dispatchEvent(new CustomEvent('cp:progress-updated'));
+              setStudioInitialTab('lessons');
+              const nextRoute = `module-studio-${nextMod}`;
+              setActiveRoute(nextRoute);
+              if (window.location.pathname !== `/dashboard/${nextRoute}`) {
+                window.history.pushState({}, '', `/dashboard/${nextRoute}`);
               }
             }}
             onProgressChanged={() => {
               const modNum = Number(activeRoute.replace('module-studio-', '')) || 1;
               refreshCourseMap();
               refreshModuleDetail(modNum);
+              window.dispatchEvent(new CustomEvent('cp:progress-updated'));
             }}
           />
         ) : ROUTE_TITLES[activeRoute] ? (
